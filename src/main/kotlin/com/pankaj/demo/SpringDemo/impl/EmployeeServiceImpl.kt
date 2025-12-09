@@ -3,6 +3,8 @@ package com.pankaj.demo.SpringDemo.impl
 import com.pankaj.demo.SpringDemo.dto.EmployeeRequest
 import com.pankaj.demo.SpringDemo.dto.EmployeeResponse
 import com.pankaj.demo.SpringDemo.entities.EmployeeEntity
+import com.pankaj.demo.SpringDemo.exceptions.BadRequestException
+import com.pankaj.demo.SpringDemo.exceptions.ResourceNotFoundException
 import com.pankaj.demo.SpringDemo.repositories.EmployeeRepository
 import com.pankaj.demo.SpringDemo.services.EmployeeService
 import com.pankaj.demo.SpringDemo.utils.toEntity
@@ -26,6 +28,9 @@ class EmployeeServiceImpl(private val employeeRepository: EmployeeRepository) : 
             dateOfJoining = request.dateOfJoining,
             isActive = request.isActive
         )
+        if(employeeRepository.existsByEmail(request.email)){
+            throw BadRequestException(message = "Email already exist", details = mapOf("email" to "Email already exists"))
+        }
 
         val saved = employeeRepository.save(entity)  // Save entity to DB and get saved entity (with ID)
 
@@ -43,7 +48,7 @@ class EmployeeServiceImpl(private val employeeRepository: EmployeeRepository) : 
         // findById() returns Optional → we check if present
 
         val employee = employeeRepository.findById(id).orElseThrow {
-            RuntimeException("Employee not found for id : $id")
+            ResourceNotFoundException("Employee not found for id : $id", details = mapOf("id" to id))
         }
         return employee.toResponse()  // Convert entity → response DTO
 
@@ -62,7 +67,11 @@ class EmployeeServiceImpl(private val employeeRepository: EmployeeRepository) : 
 
     override fun updateEmployeeById(id: Long, request: EmployeeRequest): EmployeeResponse {
         val existing = employeeRepository.findById(id).orElseThrow{
-            RuntimeException("Employee not find for id : $id")
+            ResourceNotFoundException("Employee not find for id : $id")
+        }
+
+        if(existing.email != request.email && employeeRepository.existsByEmail(request.email)){
+            throw BadRequestException("Email already Exist")
         }
         // Convert request → entity but keep original ID
         val updateEntity = request.toEntity().copy(id = existing.id)
@@ -74,14 +83,21 @@ class EmployeeServiceImpl(private val employeeRepository: EmployeeRepository) : 
 //    Controller → Service → Repository → DB delete
 //    Controller → returns 204 No Content
     override fun deleteEmployee(id: Long) {
+//        if(employeeRepository.existsById(id)){
+//            throw ResourceNotFoundException("Employee not found for id: $id")
+//        }
         employeeRepository.deleteById(id)
 
     }
 
     override fun updatePartialEmployeeById(id: Long, request: EmployeeRequest): EmployeeResponse {
         val employee = employeeRepository.findById(id).orElseThrow{
-            RuntimeException("Employee not find for id : $id")
+            ResourceNotFoundException("Employee not find for id : $id")
 
+        }
+
+        if (request.email != employee.email && employeeRepository.existsByEmail(request.email)) {
+            throw BadRequestException("Email already exists")
         }
 //        Update only non-null fields
         request.name.let { employee.name = it }

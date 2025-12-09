@@ -4,6 +4,8 @@ import com.pankaj.demo.SpringDemo.dto.EmployeeRequest
 import com.pankaj.demo.SpringDemo.dto.EmployeeResponse
 import com.pankaj.demo.SpringDemo.entities.EmployeeEntity
 import com.pankaj.demo.SpringDemo.services.EmployeeService
+import jakarta.validation.Valid
+import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -22,9 +24,9 @@ class EmployeeController(private val employeeService : EmployeeService) {
 
 
     @PostMapping
-    fun createEmployee(@RequestBody request: EmployeeRequest) : ResponseEntity<EmployeeResponse>{
+    fun createEmployee(@Valid @RequestBody request: EmployeeRequest) : ResponseEntity<EmployeeResponse>{
         val savedEmployee = employeeService.createEmployee(request)
-        return ResponseEntity.status(201).body(savedEmployee)
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedEmployee)
 
 
     }

@@ -35,6 +35,7 @@ data class EmployeeEntity(
     var dateOfJoining: LocalDate = LocalDate.now(),
 
     @JsonProperty("isActive")
-    var isActive: Boolean = true
+    var isActive: Boolean = true,
+
 
 )

@@ -9,4 +9,8 @@ import org.springframework.data.jpa.repository.JpaRepository
  * JpaRepository gives default CRUD functions (save, findById, delete, findAll)
  */
 interface EmployeeRepository : JpaRepository<EmployeeEntity, Long> {
+
+    fun existsByEmail(email : String) : Boolean
+
+
 }
